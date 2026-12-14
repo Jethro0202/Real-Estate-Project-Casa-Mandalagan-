@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<title>Casa Mandalagan, Bacolod City — House for Sale &amp; Rent | Estate3D Studio</title>
+<meta name="description" content="Casa Mandalagan — a two-storey 3-bedroom house for sale and rent in Brgy. Mandalagan, Bacolod City. Interactive 3D tour, room dimensions, floor plan, location map and viewing calendar.">
+<link rel="stylesheet" href="assets/css/maplibre.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+<style>
+:root{
+  --paper:#f4efe6; --paper2:#ece4d4; --ink:#23271f; --muted:#6b6f62;
+  --sage:#4f6b55; --sage-d:#38503f; --clay:#b4643f; --line:#d8cfba;
+  --card:#fbf8f1; --chip:#fffdf7; --shadow:0 18px 50px rgba(35,39,31,.16);
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#171a16;--paper2:#1f231e;--ink:#ece7da;--muted:#a9ad9d;--sage:#8fb598;--sage-d:#a9c8ae;--clay:#d08a63;--line:#343a31;--card:#20241f;--chip:#262b24;--shadow:0 18px 50px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:36px}
+h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:500}
+a{color:var(--sage-d)}
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--paper);position:relative;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:22px}
+.brand svg{flex:none}
+.brand small{display:block;font-family:inherit;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.prop-switch{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.prop-switch button,.seg button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
+.prop-switch button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.price-pill{background:var(--sage);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.price-pill{color:#14201a}}
+/* ---------- stage layout ---------- */
+.stage-wrap{display:grid;grid-template-columns:minmax(0,1fr) 384px;min-height:calc(100vh - 65px)}
+.stage{position:relative;min-height:560px;background:linear-gradient(180deg,#cfe0e4 0%,#e6ecdc 46%,#b9c69a 78%,#9db27e 100%);overflow:hidden}
+@media (prefers-color-scheme:dark){.stage{background:linear-gradient(180deg,#9db8bd 0%,#c3cfb4 46%,#93a878 78%,#7d9463 100%)}}
+#gl{position:absolute;inset:0;touch-action:none}
+#gl canvas{display:block}
+.stage-title{position:absolute;top:18px;left:22px;z-index:5;pointer-events:none;max-width:min(480px,80%)}
+.stage-title .loc{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:#3d4a3a}
+.stage-title h1{margin:2px 0 4px;font-size:clamp(30px,4vw,48px);line-height:1.02;color:#23271f;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.stage-title p{margin:0;font-size:14px;color:#3d4a3a;font-weight:600}
+.controls{position:absolute;left:16px;right:16px;bottom:14px;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:4px;background:rgba(251,248,241,.88);backdrop-filter:blur(8px);border:1px solid rgba(35,39,31,.14);border-radius:999px;padding:4px}
+.seg button{border:none;background:transparent;color:#23271f;padding:6px 13px;min-height:34px}
+.seg button[aria-pressed="true"]{background:#23271f;color:#f4efe6}
+.seg .seg-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#6b6f62;align-self:center;padding:0 4px 0 8px}
+.hint{position:absolute;top:18px;right:18px;z-index:5;background:rgba(35,39,31,.72);color:#f4efe6;font-size:12px;font-weight:600;border-radius:999px;padding:7px 13px;pointer-events:none}
+.err{position:absolute;inset:auto 16px 70px 16px;z-index:9;background:#7a2d1d;color:#fff;border-radius:12px;padding:12px 16px;font-size:13px;display:none}
+/* ---------- panel ---------- */
+.panel{background:var(--card);border-left:1px solid var(--line);overflow-y:auto;max-height:calc(100vh - 65px);padding:20px 20px 28px}
+.panel .photo{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block;background:var(--paper2)}
+.photo-cap{font-size:11px;color:var(--muted);margin:6px 2px 0}
+.panel h2{font-size:32px;line-height:1.08;margin:14px 0 6px}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--clay);margin-top:14px}
+.desc{font-size:15px;line-height:1.6;color:var(--ink);margin:8px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.facts span{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;background:var(--chip)}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 0}
+.dim-grid div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--chip)}
+.dim-grid b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.dim-grid small{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.features{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13.5px}
+.features li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sage);margin-right:8px;vertical-align:2px}
+.panel-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.room-nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.room-nav button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px}
+.room-nav span{font-size:12px;color:var(--muted);font-weight:700}
+.rooms-list{margin-top:20px}
+.rooms-list h3{font-size:19px;margin:18px 0 8px}
+.room-chip{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:12px;padding:10px 13px;margin-bottom:6px;font-size:14px}
+.room-chip b{font-weight:700}
+.room-chip .meta{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.room-chip[aria-pressed="true"]{border-color:var(--sage);box-shadow:inset 0 0 0 1px var(--sage);background:var(--paper2)}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+/* ---------- below fold ---------- */
+section.below{max-width:1180px;margin:0 auto;padding:56px 22px 10px}
+section.below h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 8px}
+section.below .sub{color:var(--muted);font-size:15px;line-height:1.6;max-width:720px;margin:0 0 24px}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:24px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600}
+.stat small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.plan-box{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.plan-box svg{width:100%;height:auto;display:block}
+.plan-room{cursor:pointer}
+.plan-room rect{stroke:#8a846e;stroke-width:1.4}
+.plan-room:hover rect,.plan-room:focus rect{stroke:var(--clay);stroke-width:2.6}
+.plan-room text{pointer-events:none;font-family:inherit}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+pre{white-space:pre-wrap;word-break:break-word;background:#23271f;color:#e9e4d2;border-radius:14px;padding:18px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+code{background:var(--paper2);border-radius:5px;padding:1px 5px;font-size:.92em}
+ol.steps{line-height:1.7;font-size:15px;padding-left:22px}
+.loc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.loc-map{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#e9e7da;box-shadow:var(--shadow)}
+.loc-map svg{width:100%;height:auto;display:block}
+.pin{cursor:pointer}.pin circle{stroke:#fff;stroke-width:2.5}
+.pin text{font-family:system-ui,sans-serif;font-weight:800;fill:#fff;pointer-events:none}
+.loc-card{display:flex;width:100%;gap:12px;text-align:left;align-items:flex-start;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:13px 15px;margin-bottom:8px}
+.loc-card[aria-pressed="true"]{border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay)}
+.loc-num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sage);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.loc-card:first-child .loc-num{background:var(--clay)}
+.loc-card b{display:block;font-size:15px}
+.loc-card span{font-size:13px;color:var(--muted);line-height:1.45}
+.loc-card .dist{margin-left:auto;font-weight:800;color:var(--clay);white-space:nowrap;font-size:13px}
+.route-info{border:1px solid var(--line);background:var(--paper2);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.6;margin-top:4px}
+@media (max-width:900px){.loc-grid{grid-template-columns:1fr}}
+footer{max-width:1180px;margin:40px auto 0;padding:26px 22px 44px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:900px){
+  .stage-wrap{grid-template-columns:1fr;min-height:0}
+  .stage{min-height:62vh;height:62vh}
+  .panel{border-left:none;border-top:1px solid var(--line);max-height:none;overflow:visible}
+  .two-col{grid-template-columns:1fr}
+  .hint{display:none}
+  .stage-title h1{font-size:30px}
+  header{padding:10px 14px}
+  .controls{left:10px;right:10px;bottom:10px}
+  .seg button{padding:6px 10px;font-size:12.5px}
+}
+
+/* ===== formal property website ===== */
+html{scroll-padding-top:84px}
+.site-nav{position:fixed;inset:0 0 auto 0;z-index:60;display:flex;align-items:center;gap:18px;
+  padding:14px clamp(16px,4vw,44px);transition:background .3s,box-shadow .3s,padding .3s}
+.site-nav.scrolled{background:rgba(244,239,230,.92);backdrop-filter:blur(12px);
+  box-shadow:0 1px 0 var(--line),0 10px 30px rgba(35,39,31,.10);padding-top:9px;padding-bottom:9px}
+@media (prefers-color-scheme:dark){.site-nav.scrolled{background:rgba(23,26,22,.92)}}
+.nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#23271f}
+@media (prefers-color-scheme:dark){.nav-brand{color:#23271f}.site-nav.scrolled .nav-brand{color:var(--ink)}}
+.nav-brand b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:21px;font-weight:600;line-height:1}
+.nav-brand small{display:block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.75;font-weight:800;margin-top:3px}
+.nav-links{display:flex;gap:22px;margin-left:auto}
+.nav-links a{color:#2c3a2e;text-decoration:none;font-size:14px;font-weight:650}
+.nav-links a:hover{color:var(--clay)}
+@media (prefers-color-scheme:dark){.site-nav.scrolled .nav-links a{color:var(--ink)}}
+.nav-actions{display:flex;gap:8px;align-items:center;margin-left:6px}
+.btn-call{border:1.5px solid rgba(35,39,31,.55);color:#23271f;background:rgba(251,248,241,.55);
+  backdrop-filter:blur(6px);border-radius:999px;padding:9px 16px;font-weight:750;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.btn-book{background:var(--clay);color:#fff;border-radius:999px;padding:10px 20px;font-weight:800;
+  font-size:13.5px;text-decoration:none;white-space:nowrap;box-shadow:0 8px 22px rgba(180,100,63,.35)}
+.btn-book:hover{background:#a35634}
+.menu-btn{display:none;border:1.5px solid rgba(35,39,31,.5);background:rgba(251,248,241,.6);border-radius:999px;
+  width:42px;height:42px;font-size:18px;color:#23271f}
+@media (max-width:1020px){.nav-links{display:none}.menu-btn{display:block}
+  .nav-links.open{display:flex;position:absolute;top:calc(100% + 6px);right:14px;flex-direction:column;gap:0;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow);min-width:210px}
+  .nav-links.open a{padding:11px 14px;border-radius:10px;color:var(--ink)}
+  .nav-links.open a:hover{background:var(--paper2)}}
+@media (max-width:560px){.btn-call{display:none}.nav-brand b{font-size:17px}
+  .site-nav{flex-wrap:nowrap;gap:8px;padding-left:14px;padding-right:14px}
+  .nav-brand small{font-size:8px;letter-spacing:.14em}
+  .nav-actions{margin-left:auto}
+  .btn-book{padding:9px 15px}
+  .menu-btn{width:40px;height:40px;flex:none}}
+
+/* hero — real house photo, translucent brand panel only on the left */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:#dfe7d2}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.hero .veil{position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(244,239,230,.94) 0%,rgba(244,239,230,.82) 30%,rgba(244,239,230,.38) 52%,rgba(244,239,230,0) 68%),
+  linear-gradient(0deg,rgba(244,239,230,.55) 0%,rgba(244,239,230,0) 26%)}
+.hero-inner{position:relative;z-index:2;width:min(1180px,100%);margin:0 auto;padding:130px clamp(20px,4vw,44px) 120px}
+.hero-copy{max-width:540px;color:#23271f}
+.hero-copy .loc-line{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:850;color:var(--sage-d)}
+.hero-copy h1{font-size:clamp(52px,7.2vw,88px);line-height:.98;margin:12px 0 14px;font-weight:550}
+.hero-copy .lede{font-size:clamp(16px,1.6vw,18.5px);line-height:1.62;color:#3d4438;margin:0;max-width:480px}
+.hero-price{margin:22px 0 4px;font-size:15px;color:#3d4438}
+.hero-price b{padding-left:3px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:34px;color:#23271f;font-weight:600}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn-hero{background:#23271f;color:#f4efe6;border-radius:999px;padding:14px 26px;font-weight:800;font-size:15px;text-decoration:none}
+.btn-hero.alt{background:rgba(251,248,241,.72);color:#23271f;border:1.5px solid rgba(35,39,31,.5);backdrop-filter:blur(6px)}
+.hero-stats{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:26px;width:min(1180px,calc(100% - 40px));
+  display:flex;flex-wrap:wrap;gap:0;background:rgba(251,248,241,.78);backdrop-filter:blur(12px);
+  border:1px solid rgba(35,39,31,.14);border-radius:18px;padding:14px 8px;color:#23271f}
+.hero-stats div{flex:1 1 120px;text-align:center;padding:2px 10px}
+.hero-stats div+div{border-left:1px solid rgba(35,39,31,.14)}
+.hero-stats b{display:block;font-size:20px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.hero-stats small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#6b6f62}
+.scroll-cue{position:absolute;z-index:2;right:clamp(18px,4vw,44px);bottom:118px;color:#fff;font-size:12px;font-weight:800;
+  letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.45);writing-mode:vertical-rl}
+@media (max-width:760px){
+  .hero{align-items:flex-end}
+  .hero img.bg{object-position:58% 38%}
+  .hero .veil{background:linear-gradient(0deg,rgba(244,239,230,.96) 0%,rgba(244,239,230,.85) 42%,rgba(244,239,230,.15) 72%,rgba(244,239,230,0) 88%)}
+  .hero-inner{padding:96px 20px 164px}
+  .hero-copy h1{font-size:46px}
+  .hero-copy .lede{font-size:15px}
+  .hero-price b{font-size:28px}
+  .btn-hero{padding:12px 20px;font-size:14px}
+  .hero-stats{bottom:84px;padding:10px 2px}
+  .hero-stats div{flex:1 1 30%}
+  .hero-stats div:nth-child(n+4){display:none}
+  .hero-stats b{font-size:16px}
+  .scroll-cue{display:none}
+}
+.section-head{max-width:1180px;margin:0 auto;padding:64px 22px 6px}
+.section-head h2{font-size:clamp(30px,3.8vw,44px);margin:0 0 8px}
+.section-head p{color:var(--muted);font-size:15.5px;line-height:1.65;max-width:740px;margin:0}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:850;color:var(--clay);margin-bottom:8px}
+.intro-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:34px;align-items:start}
+@media (max-width:860px){.intro-grid{grid-template-columns:1fr}}
+.highlight-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;font-size:14.5px}
+.highlight-list li::before{content:"✓";color:var(--sage);font-weight:900;margin-right:9px}
+.agent-card{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.agent-card h3{margin:0 0 4px;font-size:22px}
+.agent-card p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px}
+.agent-card .row{display:flex;gap:8px;flex-wrap:wrap}
+/* room-by-room scroll */
+.room-stop{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(22px,4vw,54px);align-items:center;
+  max-width:1180px;margin:0 auto;padding:38px 22px}
+.room-stop.flip .room-photo{order:2}
+.room-photo{margin:0}
+.room-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius);display:block;box-shadow:var(--shadow)}
+.room-photo figcaption{font-size:12px;color:var(--muted);margin-top:8px}
+.room-copy .num{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:850;color:var(--clay)}
+.room-copy h3{font-size:clamp(28px,3.4vw,40px);margin:8px 0 10px}
+.room-copy p{font-size:15.5px;line-height:1.7;color:var(--ink);margin:0}
+.room-copy .dimline{margin:16px 0 0;font-weight:800;font-size:14.5px;color:var(--sage-d);font-variant-numeric:tabular-nums}
+.room-copy .features{margin-top:14px}
+.room-copy .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+@media (max-width:820px){.room-stop{grid-template-columns:1fr;padding:26px 18px}
+  .room-stop.flip .room-photo{order:0}}
+/* map */
+#realMap{height:520px;width:100%}
+@media (max-width:760px){#realMap{height:400px}}
+.loc-map img.fallback{width:100%;height:auto;display:block}
+.pin{width:30px;height:30px;border-radius:50%;background:#4f6b55;color:#fff;font-weight:850;font-size:14px;
+  display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.pin--house{width:38px;height:38px;background:#b4643f;font-size:16px}
+.pin--on{background:#23271f;transform:scale(1.18)}
+.loc-card .cat{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:850;color:var(--clay)}
+.loc-card .times{display:block;margin-top:5px;font-size:12.5px;font-weight:750;color:var(--sage-d)}
+.map-credit{font-size:11.5px;color:var(--muted);margin-top:8px}
+.map-credit a{color:var(--muted)}
+.route-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* booking + contact */
+.book-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:start}
+@media (max-width:900px){.book-grid{grid-template-columns:1fr}}
+.card-box{border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-head b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:21px}
+.cal-head button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;width:38px;height:38px;font-size:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-grid .dow{text-align:center;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:850;color:var(--muted);padding:4px 0}
+.cal-day{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:11px;min-height:44px;
+  font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-day:hover:not(:disabled){border-color:var(--sage)}
+.cal-day:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through;background:transparent}
+.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--sage)}
+.cal-day.sel{background:var(--clay);border-color:var(--clay);color:#fff}
+.cal-empty{min-height:44px}
+.slot-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.slot{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 15px;font-weight:750;font-size:13.5px}
+.slot[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:850;color:var(--muted);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--chip);color:var(--ink);
+  border-radius:12px;padding:12px 14px;font:inherit;font-size:15px}
+.field textarea{min-height:84px;resize:vertical}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.form-2{grid-template-columns:1fr}}
+.book-summary{background:var(--paper2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  font-size:14.5px;line-height:1.6;margin:4px 0 16px}
+.book-summary b{color:var(--sage-d)}
+.form-note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:12px}
+.contact-rows{display:grid;gap:0;margin-top:6px}
+.contact-rows a,.contact-rows div{display:flex;justify-content:space-between;gap:14px;padding:13px 2px;
+  border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+.contact-rows small{color:var(--muted);font-weight:800;font-size:11px;letter-spacing:.13em;text-transform:uppercase;padding-top:3px}
+.faq details{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:9px}
+.faq summary{font-weight:750;font-size:15.5px;cursor:pointer}
+.faq p{color:var(--muted);line-height:1.65;font-size:14.5px;margin:10px 0 2px}
+.cta-band{max-width:1180px;margin:56px auto 0;padding:0 22px}
+.cta-band .inner{background:#23271f;color:#f4efe6;border-radius:22px;padding:clamp(26px,4vw,44px);
+  display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta-band h2{margin:0 0 6px;font-size:clamp(26px,3.4vw,38px)}
+.cta-band p{margin:0;color:#c9cdbc;font-size:15px}
+.cta-band .row{display:flex;gap:10px;flex-wrap:wrap}
+.site-footer{background:#1b1e19;color:#c9cdbc;margin-top:64px}
+.site-footer .cols{max-width:1180px;margin:0 auto;padding:48px 22px 26px;display:grid;
+  grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+@media (max-width:860px){.site-footer .cols{grid-template-columns:1fr 1fr}}
+.site-footer h4{color:#f4efe6;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  font-size:19px;margin:0 0 12px;font-weight:600}
+.site-footer a{display:block;color:#c9cdbc;text-decoration:none;font-size:14px;padding:4px 0}
+.site-footer a:hover{color:#fff}
+.site-footer p{font-size:13.5px;line-height:1.65;margin:0}
+.site-footer .base{border-top:1px solid #343a31;max-width:1180px;margin:0 auto;padding:18px 22px 30px;
+  font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+.mobile-bar{display:none}
+@media (max-width:760px){
+  .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:55;gap:8px;
+    background:rgba(251,248,241,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .mobile-bar a{flex:1;text-align:center;border-radius:999px;padding:13px 6px;font-weight:850;font-size:14px;text-decoration:none}
+  .mobile-bar .call{border:1.5px solid var(--ink);color:var(--ink)}
+  .mobile-bar .book{background:var(--clay);color:#fff}
+  body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+</style>
+  <meta name="keywords" content="Casa Mandalagan, Bacolod City house for sale, Mandalagan Bacolod, house for rent Bacolod, 3 bedroom house Bacolod, Estate3D Studio, interactive 3D house tour, Philippines real estate">
+  <meta name="author" content="Estate3D Studio">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f4efe6">
+  <link rel="canonical" href="https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Estate3D Studio">
+  <meta property="og:title" content="Casa Mandalagan, Bacolod City — House for Sale &amp; Rent | Estate3D Studio">
+  <meta property="og:description" content="Casa Mandalagan — a two-storey 3-bedroom house for sale and rent in Brgy. Mandalagan, Bacolod City. Interactive 3D tour, room dimensions, floor plan, location map and viewing calendar.">
+  <meta property="og:url" content="https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/">
+  <meta property="og:image" content="https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/assets/images/casa-exterior.jpg">
+  <meta property="og:image:alt" content="Casa Mandalagan — two-storey house with stone facade, timber windows, garden and stepping-stone path">
+  <meta property="og:locale" content="en_PH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Casa Mandalagan, Bacolod City — House for Sale &amp; Rent | Estate3D Studio">
+  <meta name="twitter:description" content="A two-storey 3-bedroom house in Mandalagan, Bacolod City. Explore every room in 3D, see exact dimensions, routes to schools, hospitals and markets, and book a viewing.">
+  <meta name="twitter:image" content="https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/assets/images/casa-exterior.jpg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "RealEstateListing",
+      "name": "Casa Mandalagan — House for Sale in Bacolod City",
+      "description": "A two-storey 3-bedroom house for sale and rent in Brgy. Mandalagan, Bacolod City. Interactive 3D tour, room dimensions, floor plan, location map and viewing calendar.",
+      "url": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/",
+      "image": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/assets/images/casa-exterior.jpg",
+      "datePosted": "2026-12-12",
+      "offers": {
+        "@type": "Offer",
+        "price": "8450000",
+        "priceCurrency": "PHP",
+        "availability": "https://schema.org/InStock",
+        "itemOffered": {
+          "@type": "House",
+          "name": "Casa Mandalagan",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Tapulanga Street, Brgy. Mandalagan",
+            "addressLocality": "Bacolod City",
+            "addressRegion": "Negros Occidental",
+            "postalCode": "6100",
+            "addressCountry": "PH"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 10.6892,
+            "longitude": 122.96106
+          },
+          "numberOfRooms": 10,
+          "numberOfBedrooms": 3,
+          "numberOfBathroomsTotal": 3,
+          "numberOfFloors": 2,
+          "floorSize": {
+            "@type": "QuantitativeValue",
+            "value": 160,
+            "unitCode": "MTK"
+          },
+          "containsPlace": [
+            {
+              "@type": "Room",
+              "name": "Living Room",
+              "description": "Ground floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 20.16,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Kitchen & Dining",
+              "description": "Ground floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 21.84,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Foyer & Stairs",
+              "description": "Ground floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 11.4,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Guest Bedroom",
+              "description": "Ground floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 15.96,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Bath & Laundry",
+              "description": "Ground floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 10.64,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Primary Suite",
+              "description": "Second floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 22.68,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Bedroom 2",
+              "description": "Second floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 19.32,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Study / Family Room",
+              "description": "Second floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 13.68,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Ensuite Bath",
+              "description": "Second floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 11.4,
+                "unitCode": "MTK"
+              }
+            },
+            {
+              "@type": "Room",
+              "name": "Family Bath",
+              "description": "Second floor",
+              "floorSize": {
+                "@type": "QuantitativeValue",
+                "value": 12.92,
+                "unitCode": "MTK"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Casa Mandalagan",
+          "item": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/#house"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "3D Tour",
+          "item": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/#tour"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Location",
+          "item": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/#location"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Book a Viewing",
+          "item": "https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/#book"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the price — and is it for sale or for rent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both. Casa Mandalagan is offered at ₱8,450,000 for sale, or ₱45,000 per month for long-term rent. Final terms, inclusions and payment schedule are agreed in writing before any commitment."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How big is the house and lot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "160 m² of floor area over two floors (10 m × 8 m footprint) on a 240 m² lot — 3 bedrooms, 3 bathrooms, study/family room and parking for 2. Every room's width, length and area is shown in the 3D tour and floor plan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where exactly is it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tapulanga Street, Brgy. Mandalagan, Bacolod City 6100 — pin 10.68920° N, 122.96106° E, behind Robinsons Place Bacolod. See the Location map for the exact pin and routes to the nearest school, hospital and market, with distances and travel times."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I book a viewing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the booking calendar, call +63 917 123 4567, or message us through Contact Us. Viewings run daily 9:00 AM – 4:00 PM and are confirmed by reply."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I view from abroad or another city?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — choose “Video call tour” in the booking form and we will walk you through the house live, room by room, using the same route as the 3D tour on this page."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-nav" id="siteNav">
+  <a class="nav-brand" href="#home" aria-label="Casa Mandalagan — home">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 15 16 5l12 10" stroke="#4f6b55" stroke-width="2.4" stroke-linecap="round"/><path d="M8 14v12h16V14" stroke="#b4643f" stroke-width="2.4" stroke-linecap="round"/><rect x="13.5" y="18" width="5" height="8" fill="#4f6b55"/></svg>
+    <span><b>Casa Mandalagan</b><small>Bacolod City · Estate3D Studio</small></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Main">
+    <a href="#house">The House</a><a href="#tour">3D Tour</a><a href="#rooms">Rooms</a>
+    <a href="#plan">Floor Plan</a><a href="#location">Location</a><a href="#contact">Contact Us</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="btn-call" href="tel:+639171234567">☎ Call Now</a>
+    <a class="btn-book" href="#book">Book Now</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <img class="bg" src="assets/images/casa-exterior.jpg" alt="Casa Mandalagan — two-storey house with stone facade, timber windows, garden and stepping-stone path">
+  <div class="veil" aria-hidden="true"></div>
+  <div class="hero-inner"><div class="hero-copy">
+    <div class="loc-line">Brgy. Mandalagan · Bacolod City · For Sale / For Rent</div>
+    <h1>Casa<br>Mandalagan</h1>
+    <p class="lede">A two-storey family house behind Robinsons Place — stone and timber, a garden out front, and every room open to explore in 3D before you visit.</p>
+    <p class="hero-price"><b>₱8,450,000</b> &nbsp;or&nbsp; ₱45,000 / month rent</p>
+    <div class="hero-cta">
+      <a class="btn-hero" href="#book">Book a Viewing</a>
+      <a class="btn-hero alt" href="#tour">Walk Through the House ↓</a>
+      <a class="btn-hero alt" href="tel:+639171234567">☎ Call Now</a>
+    </div>
+  </div></div>
+  <div class="scroll-cue">Scroll — room by room</div>
+  <div class="hero-stats" aria-label="Property summary">
+    <div><b>3</b><small>Bedrooms</small></div>
+    <div><b>3</b><small>Bathrooms</small></div>
+    <div><b>160 m²</b><small>Floor Area</small></div>
+    <div><b>240 m²</b><small>Lot Area</small></div>
+    <div><b>2</b><small>Parking</small></div>
+    <div><b>2 Floors</b><small>10 Rooms</small></div>
+  </div>
+</section>
+
+<section class="below" id="house">
+  <div class="kicker">The House</div>
+  <h2>Quiet street, everything close by</h2>
+  <div class="intro-grid">
+    <div>
+      <p class="sub" style="margin-bottom:0">Casa Mandalagan sits on Tapulanga Street in Brgy. Mandalagan, Bacolod City — a residential pocket behind Robinsons Place, minutes from schools, hospitals, markets and the Capitol Park &amp; Lagoon. Downstairs is open living: a garden-facing living room, kitchen and dining for six, a guest bedroom and bath. Upstairs, the primary suite, second bedroom, study and two more bathrooms. Scroll on to walk through each part of the house, or open the 3D tour and drag the house around yourself.</p>
+      <ul class="highlight-list">
+        <li>Garden-facing living room with full-height glass</li>
+        <li>Stone island kitchen, dining for six</li>
+        <li>Ground-floor guest bedroom — no stairs</li>
+        <li>Primary suite with ensuite and sitting corner</li>
+        <li>Study / family room with bookshelf wall</li>
+        <li>Front garden, stepping-stone path, 2 parking</li>
+      </ul>
+    </div>
+    <div class="agent-card">
+      <h3>Book a private viewing</h3>
+      <p>Viewings run daily, 9:00 AM – 4:00 PM. Pick a date on the booking calendar, call us, or send a message — we confirm every request personally.</p>
+      <div class="row">
+        <a class="btn" href="#book">Book Now</a>
+        <a class="btn ghost" href="tel:+639171234567">☎ +63 917 123 4567</a>
+        <a class="btn ghost" href="#contact">Contact Us</a>
+      </div>
+      <p style="margin:16px 0 0;font-size:13px">Tapulanga Street, Brgy. Mandalagan,<br>Bacolod City, Negros Occidental 6100</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-head" id="tour">
+  <div class="kicker">Interactive 3D Tour</div>
+  <h2>Explore the house in 3D</h2>
+  <p>Drag to rotate the house a full 360°, scroll or pinch to zoom, and click any room — in the model, on the floor plan, or in the list — to fly to it and see its exact width, length and floor area.</p>
+</div>
+
+<div class="stage-wrap">
+  <div class="stage" id="stage">
+    <div id="gl" aria-label="Interactive 3D house model. Drag to rotate, scroll or pinch to zoom, click a room to select it."></div>
+    <div class="stage-title">
+      <div class="loc" id="stageLoc"></div>
+      <h1 id="stageName"></h1>
+      <p id="stageTag"></p>
+    </div>
+    <div class="hint">Drag to rotate 360° · Scroll to zoom · Click a room</div>
+    <div class="err" id="errBox" role="alert"></div>
+    <div class="controls" id="controls">
+      <div class="seg" role="group" aria-label="View mode" id="viewSeg">
+        <button data-view="dollhouse" aria-pressed="true">Dollhouse</button>
+        <button data-view="exterior" aria-pressed="false">Exterior</button>
+        <button data-view="top" aria-pressed="false">Top view</button>
+      </div>
+      <div class="seg" role="group" aria-label="Floor selector" id="floorSeg"><span class="seg-label">Floor</span></div>
+      <div class="seg" role="group" aria-label="Measurement options">
+        <button id="unitBtn" aria-pressed="false" title="Cycle metres / centimetres / feet">Units: m</button>
+        <button id="dimBtn" aria-pressed="true" title="Show dimension lines">Dimensions</button>
+        <button id="resetBtn" title="Return to complete house view">Reset view</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+
+
+<div class="section-head" id="rooms">
+  <div class="kicker">Room by Room</div>
+  <h2>Walk through the house</h2>
+  <p>Every part of the house, in order — photograph, description and true dimensions from the same measurements as the 3D model and floor plan.</p>
+</div>
+<div id="roomStops"></div>
+
+<section class="below" id="details">
+  <h2 id="detailsTitle">Property details</h2>
+  <p class="sub" id="detailsSub"></p>
+  <div class="stat-row" id="statRow"></div>
+</section>
+
+<section class="below" id="plan">
+  <h2>Floor plan</h2>
+  <p class="sub">Drawn live from the same room configuration as the 3D model — width, length and area always agree. Tap a room on the plan to fly the camera to it.</p>
+  <div class="seg" role="group" aria-label="Floor plan floor" id="planSeg" style="display:inline-flex;margin-bottom:14px"></div>
+  <div class="plan-box" id="planBox"></div>
+</section>
+
+<section class="below" id="location">
+  <div class="kicker">Location</div>
+  <h2>Where you are — and what is near</h2>
+  <p class="sub" id="locSub"></p>
+  <div class="loc-grid">
+    <div><div class="loc-map"><div id="realMap" aria-label="Map of Casa Mandalagan and nearby places in Mandalagan, Bacolod City"></div><img class="fallback" id="mapFallback" style="display:none" width="900" height="560" src="assets/images/map-fallback.png" alt="Map of Mandalagan, Bacolod City with Casa Mandalagan and nearby school, hospital, market and malls marked"></div><p class="map-credit"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a> · Road distances &amp; times checked 12 Dec 2026; traffic varies.</p></div>
+    <div><div id="locCards"></div><div class="route-info" id="routeInfo" aria-live="polite"></div></div>
+  </div>
+</section>
+
+
+<section class="below" id="book">
+  <div class="kicker">Book a Viewing</div>
+  <h2>Choose your date &amp; time</h2>
+  <p class="sub">Pick a day on the calendar and a viewing time, add your details, then confirm by email, save it to your calendar, or call us. Viewings are private and free — we reply to confirm.</p>
+  <div class="book-grid">
+    <div class="card-box">
+      <div class="cal-head">
+        <button id="calPrev" aria-label="Previous month">‹</button>
+        <b id="calTitle"></b>
+        <button id="calNext" aria-label="Next month">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid" role="group" aria-label="Viewing date calendar"></div>
+      <div class="field" style="margin:18px 0 0"><label>Viewing time</label>
+        <div class="slot-row" id="slotRow" role="group" aria-label="Viewing time"></div>
+      </div>
+    </div>
+    <div class="card-box">
+      <div class="book-summary" id="bookSummary" aria-live="polite"></div>
+      <div class="form-2">
+        <div class="field"><label for="bkName">Full name</label><input id="bkName" autocomplete="name" placeholder="Your name"></div>
+        <div class="field"><label for="bkPhone">Mobile number</label><input id="bkPhone" autocomplete="tel" inputmode="tel" placeholder="+63 9xx xxx xxxx"></div>
+      </div>
+      <div class="form-2">
+        <div class="field"><label for="bkEmail">Email</label><input id="bkEmail" type="email" autocomplete="email" placeholder="you@email.com"></div>
+        <div class="field"><label for="bkType">I am interested in</label>
+          <select id="bkType"><option>Private viewing — buying</option><option>Private viewing — renting</option><option>Video call tour</option><option>Price / terms inquiry</option></select></div>
+      </div>
+      <div class="field"><label for="bkMsg">Message (optional)</label>
+        <textarea id="bkMsg" placeholder="Anything we should prepare for your visit?"></textarea></div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="bkEmailBtn">Confirm Booking by Email</button>
+        <button class="btn ghost" id="bkIcsBtn">Add to Calendar (.ics)</button>
+        <a class="btn ghost" href="tel:+639171234567">☎ Call Now</a>
+      </div>
+      <p class="form-note" id="bkNote">Your booking is confirmed once we reply. Prefer to talk first? Call <a href="tel:+639171234567">+63 917 123 4567</a>, daily 8:00 AM – 6:00 PM.</p>
+    </div>
+  </div>
+</section>
+
+<section class="below faq" id="faq">
+  <div class="kicker">Good to Know</div>
+  <h2>Price, terms &amp; questions</h2>
+  <p class="sub">Straight answers before you visit. Anything else, ask us on the viewing or through Contact Us below.</p>
+  <details><summary>What is the price — and is it for sale or for rent?</summary>
+    <p>Both. Casa Mandalagan is offered at <b>₱8,450,000</b> for sale, or <b>₱45,000 per month</b> for long-term rent. Final terms, inclusions and payment schedule are agreed in writing before any commitment.</p></details>
+  <details><summary>How big is the house and lot?</summary>
+    <p>160 m² of floor area over two floors (10 m × 8 m footprint) on a 240 m² lot — 3 bedrooms, 3 bathrooms, study/family room and parking for 2. Every room's width, length and area is shown in the 3D tour and floor plan above.</p></details>
+  <details><summary>Where exactly is it?</summary>
+    <p>Tapulanga Street, Brgy. Mandalagan, Bacolod City 6100 — pin 10.68920° N, 122.96106° E, behind Robinsons Place Bacolod. See the Location map for the exact pin and routes to the nearest school, hospital and market, with distances and travel times.</p></details>
+  <details><summary>How do I book a viewing?</summary>
+    <p>Use the booking calendar above, call <a href="tel:+639171234567">+63 917 123 4567</a>, or message us through Contact Us. Viewings run daily 9:00 AM – 4:00 PM and are confirmed by reply.</p></details>
+  <details><summary>Can I view from abroad or another city?</summary>
+    <p>Yes — choose “Video call tour” in the booking form and we will walk you through the house live, room by room, using the same route as the 3D tour on this page.</p></details>
+</section>
+
+<section class="below" id="contact">
+  <div class="kicker">Contact Us</div>
+  <h2>Talk to us about Casa Mandalagan</h2>
+  <p class="sub">Call, email or send a message — for viewings, price and terms, or anything about the house and neighbourhood.</p>
+  <div class="book-grid">
+    <div class="card-box">
+      <h3 class="serif" style="margin:0 0 6px;font-size:24px">Casa Mandalagan</h3>
+      <p style="color:var(--muted);font-size:14.5px;line-height:1.65;margin:0">Tapulanga Street, Brgy. Mandalagan,<br>Bacolod City, Negros Occidental 6100<br>Pin: 10.68920° N, 122.96106° E</p>
+      <div class="contact-rows">
+        <a href="tel:+639171234567"><span>+63 917 123 4567</span><small>Call Now</small></a>
+        <a href="mailto:hello@casa-mandalagan.example?subject=Casa%20Mandalagan%20inquiry"><span>hello@casa-mandalagan.example</span><small>Email</small></a>
+        <div><span>Daily, 8:00 AM – 6:00 PM</span><small>Office Hours</small></div>
+        <div><span>Daily, 9:00 AM – 4:00 PM</span><small>Viewings</small></div>
+      </div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+        <a class="btn" href="#book">Book Now</a>
+        <a class="btn ghost" href="#location">See Location Map</a>
+      </div>
+    </div>
+    <div class="card-box">
+      <div class="form-2">
+        <div class="field"><label for="ctName">Full name</label><input id="ctName" autocomplete="name" placeholder="Your name"></div>
+        <div class="field"><label for="ctPhone">Mobile / email</label><input id="ctPhone" placeholder="How we reach you"></div>
+      </div>
+      <div class="field"><label for="ctTopic">Topic</label>
+        <select id="ctTopic"><option>Book a viewing</option><option>Buying — price &amp; terms</option><option>Renting — terms</option><option>The neighbourhood</option><option>Something else</option></select></div>
+      <div class="field"><label for="ctMsg">Message</label>
+        <textarea id="ctMsg" placeholder="Hello, I would like to ask about Casa Mandalagan…"></textarea></div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="ctSendBtn">Send Message by Email</button>
+        <a class="btn ghost" href="tel:+639171234567">☎ Call Instead</a>
+      </div>
+      <p class="form-note">Sending opens your email app with the message ready — nothing is sent until you press send there.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cta-band"><div class="inner">
+  <div><h2>See it in person.</h2>
+  <p>Casa Mandalagan · ₱8,450,000 or ₱45,000/month · Mandalagan, Bacolod City</p></div>
+  <div class="row">
+    <a class="btn-book" href="#book">Book Now</a>
+    <a class="btn-call" href="tel:+639171234567">☎ Call Now</a>
+    <a class="btn-call" href="#contact">Contact Us</a>
+  </div>
+</div></div>
+</main>
+
+<footer class="site-footer">
+  <div class="cols">
+    <div><h4>Casa Mandalagan</h4>
+      <p>A two-storey 3-bedroom house for sale and rent in Brgy. Mandalagan, Bacolod City — presented with an interactive 3D dollhouse tour by Estate3D Studio.</p></div>
+    <div><h4>Explore</h4>
+      <a href="#house">The House</a><a href="#tour">3D Tour</a><a href="#rooms">Rooms</a>
+      <a href="#plan">Floor Plan</a><a href="#location">Location &amp; Routes</a></div>
+    <div><h4>Book &amp; Contact</h4>
+      <a href="#book">Book a Viewing</a><a href="#contact">Contact Us</a>
+      <a href="tel:+639171234567">Call +63 917 123 4567</a>
+      <a href="mailto:hello@casa-mandalagan.example">hello@casa-mandalagan.example</a></div>
+    <div><h4>Visit</h4>
+      <p>Tapulanga Street, Brgy. Mandalagan,<br>Bacolod City, Negros Occidental 6100<br>10.68920° N, 122.96106° E<br>Viewings daily 9 AM – 4 PM</p></div>
+  </div>
+  <div class="base">
+    <span id="footNote"></span>
+    <span>© Casa Mandalagan · Estate3D Studio</span>
+  </div>
+
+<p class="sample-note">Sample listing — the phone number, email address and price shown on this page are placeholders. Replace them in <code>assets/js/config.js</code> and in the contact links before publishing.</p>
+</footer>
+<nav class="mobile-bar" aria-label="Quick actions">
+  <a class="call" href="tel:+639171234567">☎ Call Now</a>
+  <a class="book" href="#book">Book Now</a>
+  <a class="call" href="#contact">Contact Us</a>
+</nav>
+<script src="assets/js/vendor/hatch-maps.js"></script>
+<script src="assets/js/vendor/map-helpers.js"></script>
+<script src="assets/js/vendor/three.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/map.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

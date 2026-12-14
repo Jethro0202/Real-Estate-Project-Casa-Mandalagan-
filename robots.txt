@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jethro0202.github.io/Real-Estate-Project-Casa-Mandalagan/sitemap.xml
